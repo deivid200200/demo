@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Configuración - {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <h1 class="mb-4">
+                <i class="bi bi-gear"></i> Configuración de Perfil
+            </h1>
+
+            <!-- Profile Settings Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Información del Perfil</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Avatar Preview -->
+                        <div class="text-center mb-4">
+                            {% if user.avatar %}
+                                <img src="{{ user.avatar.url }}" 
+                                     class="rounded-circle mb-3" 
+                                     id="avatarPreview"
+                                     style="width: 120px; height: 120px; object-fit: cover;"
+                                     alt="{{ user.username }}">
+                            {% else %}
+                                <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white mx-auto mb-3" 
+                                     id="avatarPreview"
+                                     style="width: 120px; height: 120px; font-size: 3rem;">
+                                    {{ user.username|first|upper }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <label for="{{ form.avatar.id_for_label }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-camera"></i> Cambiar Avatar
+                                </label>
+                                {{ form.avatar }}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.first_name|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.last_name|as_crispy_field }}
+                            </div>
+                        </div>
+
+                        {{ form.email|as_crispy_field }}
+                        {{ form.bio|as_crispy_field }}
+                        {{ form.location|as_crispy_field }}
+                        {{ form.birth_date|as_crispy_field }}
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'users:profile' user.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Volver al Perfil
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check"></i> Guardar Cambios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Privacy Settings -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Configuración de Privacidad</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="publicProfile" 
+                               {% if user.is_public %}checked{% endif %}>
+                        <label class="form-check-label" for="publicProfile">
+                            <strong>Perfil Público</strong>
+                            <br><small class="text-muted">Permite que otros usuarios vean tu perfil y actividad</small>
+                        </label>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="showEmail" 
+                               {% if user.show_email %}checked{% endif %}>
+                        <label class="form-check-label" for="showEmail">
+                            <strong>Mostrar Email</strong>
+                            <br><small class="text-muted">Permite que otros usuarios vean tu dirección de email</small>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Actions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Acciones de Cuenta</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h6>Cambiar Contraseña</h6>
+                            <p class="text-muted small">Actualiza tu contraseña para mantener tu cuenta segura.</p>
+                            <a href="{% url 'password_change' %}" class="btn btn-outline-warning">
+                                <i class="bi bi-key"></i> Cambiar Contraseña
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6>Descargar Datos</h6>
+                            <p class="text-muted small">Descarga una copia de todos tus datos.</p>
+                            <button class="btn btn-outline-info" onclick="alert('Función próximamente disponible')">
+                                <i class="bi bi-download"></i> Descargar Datos
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Estadísticas de tu Cuenta</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-3">
+                            <h4 class="text-primary">{{ user.reviews.count }}</h4>
+                            <small class="text-muted">Reseñas</small>
+                        </div>
+                        <div class="col-3">
+                            <h4 class="text-success">{{ user.movie_lists.count }}</h4>
+                            <small class="text-muted">Listas</small>
+                        </div>
+                        <div class="col-3">
+                            <h4 class="text-info">{{ user.followers.count }}</h4>
+                            <small class="text-muted">Seguidores</small>
+                        </div>
+                        <div class="col-3">
+                            <h4 class="text-warning">{{ user.following.count }}</h4>
+                            <small class="text-muted">Siguiendo</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Avatar preview
+document.getElementById('{{ form.avatar.id_for_label }}').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('avatarPreview');
+            if (preview.tagName === 'IMG') {
+                preview.src = e.target.result;
+            } else {
+                // Replace div with img
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.className = 'rounded-circle mb-3';
+                img.id = 'avatarPreview';
+                img.style.width = '120px';
+                img.style.height = '120px';
+                img.style.objectFit = 'cover';
+                preview.parentNode.replaceChild(img, preview);
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Hide file input
+document.getElementById('{{ form.avatar.id_for_label }}').style.display = 'none';
+</script>
+{% endblock %}

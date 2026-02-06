@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+{% load movie_extras %}
+
+{% block title %}{{ profile_user.username }} - Perfil{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Profile Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            {% if profile_user.avatar %}
+                                <img src="{{ profile_user.avatar.url }}" 
+                                     class="rounded-circle" 
+                                     style="width: 100px; height: 100px; object-fit: cover;"
+                                     alt="{{ profile_user.username }}">
+                            {% else %}
+                                <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white" 
+                                     style="width: 100px; height: 100px; font-size: 2rem;">
+                                    {{ profile_user.username|first|upper }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h2 class="mb-1">{{ profile_user.get_full_name|default:profile_user.username }}</h2>
+                                    <p class="text-muted mb-2">@{{ profile_user.username }}</p>
+                                    
+                                    {% if profile_user.bio %}
+                                        <p class="mb-2">{{ profile_user.bio }}</p>
+                                    {% endif %}
+                                    
+                                    <div class="d-flex gap-3 text-muted">
+                                        {% if profile_user.location %}
+                                            <span><i class="bi bi-geo-alt"></i> {{ profile_user.location }}</span>
+                                        {% endif %}
+                                        <span><i class="bi bi-calendar"></i> Se unió {{ profile_user.date_joined|date:"M Y" }}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-end">
+                                    {% if user == profile_user %}
+                                        <a href="{% url 'users:settings' %}" class="btn btn-outline-primary">
+                                            <i class="bi bi-gear"></i> Editar Perfil
+                                        </a>
+                                    {% elif user.is_authenticated %}
+                                        {% if is_following %}
+                                            <form method="post" action="{% url 'users:unfollow' profile_user.pk %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline-secondary">
+                                                    <i class="bi bi-person-check"></i> Siguiendo
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <form method="post" action="{% url 'users:follow' profile_user.pk %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-primary">
+                                                    <i class="bi bi-person-plus"></i> Seguir
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats -->
+                    <div class="row mt-3 text-center">
+                        <div class="col-md-3 col-6">
+                            <div class="border-end">
+                                <h4 class="mb-0 text-primary">{{ reviews_count }}</h4>
+                                <small class="text-muted">Reseñas</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="border-end">
+                                <h4 class="mb-0 text-success">{{ lists_count }}</h4>
+                                <small class="text-muted">Listas</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="border-end">
+                                <h4 class="mb-0 text-info">{{ followers_count }}</h4>
+                                <small class="text-muted">
+                                    <a href="{% url 'users:followers' profile_user.pk %}" class="text-decoration-none">
+                                        Seguidores
+                                    </a>
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <h4 class="mb-0 text-warning">{{ following_count }}</h4>
+                            <small class="text-muted">
+                                <a href="{% url 'users:following' profile_user.pk %}" class="text-decoration-none">
+                                    Siguiendo
+                                </a>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Tabs -->
+    <div class="row">
+        <div class="col-12">
+            <ul class="nav nav-tabs mb-4" id="profileTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+                        <i class="bi bi-star"></i> Reseñas ({{ reviews_count }})
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="lists-tab" data-bs-toggle="tab" data-bs-target="#lists" type="button" role="tab">
+                        <i class="bi bi-list-ul"></i> Listas ({{ lists_count }})
+                    </button>
+                </li>
+                {% if user == profile_user %}
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="watchlist-tab" data-bs-toggle="tab" data-bs-target="#watchlist" type="button" role="tab">
+                            <i class="bi bi-bookmark"></i> Watchlist
+                        </button>
+                    </li>
+                {% endif %}
+            </ul>
+
+            <div class="tab-content" id="profileTabsContent">
+                <!-- Reviews Tab -->
+                <div class="tab-pane fade show active" id="reviews" role="tabpanel">
+                    {% if recent_reviews %}
+                        <div class="row">
+                            {% for review in recent_reviews %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <h6 class="card-title mb-0">{{ review.title }}</h6>
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="bi bi-star-fill"></i> {{ review.rating }}/10
+                                                </span>
+                                            </div>
+                                            
+                                            <p class="text-muted small mb-2">
+                                                <a href="{% url 'movies:detail' review.movie.pk %}" class="text-decoration-none">
+                                                    {{ review.movie.title }}
+                                                </a>
+                                            </p>
+                                            
+                                            <p class="card-text">{{ review.content|truncatewords:20 }}</p>
+                                            
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <small class="text-muted">{{ review.created_at|date:"d M Y" }}</small>
+                                                <div>
+                                                    <small class="text-muted me-2">
+                                                        <i class="bi bi-heart"></i> {{ review.likes.count }}
+                                                    </small>
+                                                    <a href="{% url 'reviews:detail' review.pk %}" class="btn btn-sm btn-outline-primary">
+                                                        Leer más
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        {% if reviews_count > 6 %}
+                            <div class="text-center mt-3">
+                                <a href="{% url 'reviews:list' %}?user={{ profile_user.pk }}" class="btn btn-outline-primary">
+                                    Ver todas las reseñas
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-star text-muted" style="font-size: 3rem;"></i>
+                            <h5 class="text-muted mt-2">No hay reseñas aún</h5>
+                            {% if user == profile_user %}
+                                <p class="text-muted">¡Escribe tu primera reseña!</p>
+                                <a href="{% url 'movies:search' %}" class="btn btn-primary">
+                                    Buscar Películas
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Lists Tab -->
+                <div class="tab-pane fade" id="lists" role="tabpanel">
+                    {% if recent_lists %}
+                        <div class="row">
+                            {% for list in recent_lists %}
+                                <div class="col-md-4 mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">{{ list.title }}</h6>
+                                            
+                                            {% if list.description %}
+                                                <p class="card-text small text-muted">
+                                                    {{ list.description|truncatewords:15 }}
+                                                </p>
+                                            {% endif %}
+                                            
+                                            <div class="mb-2">
+                                                <span class="badge bg-info">
+                                                    {{ list.movies.count }} película{{ list.movies.count|pluralize }}
+                                                </span>
+                                                <span class="badge bg-secondary ms-1">
+                                                    {{ list.get_privacy_display }}
+                                                </span>
+                                            </div>
+                                            
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <small class="text-muted">{{ list.updated_at|date:"d M Y" }}</small>
+                                                <a href="{% url 'lists:detail' list.pk %}" class="btn btn-sm btn-outline-primary">
+                                                    Ver Lista
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        {% if lists_count > 6 %}
+                            <div class="text-center mt-3">
+                                <a href="{% url 'lists:my_lists' %}" class="btn btn-outline-primary">
+                                    Ver todas las listas
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-list-ul text-muted" style="font-size: 3rem;"></i>
+                            <h5 class="text-muted mt-2">No hay listas aún</h5>
+                            {% if user == profile_user %}
+                                <p class="text-muted">¡Crea tu primera lista de películas!</p>
+                                <a href="{% url 'lists:create' %}" class="btn btn-primary">
+                                    Crear Lista
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Watchlist Tab (only for own profile) -->
+                {% if user == profile_user %}
+                    <div class="tab-pane fade" id="watchlist" role="tabpanel">
+                        {% if watchlist_movies %}
+                            <div class="row">
+                                {% for movie in watchlist_movies %}
+                                    <div class="col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                                        <div class="card">
+                                            {% if movie.poster_path %}
+                                                <img src="{{ movie.poster_path|tmdb_poster_url }}" 
+                                                     class="card-img-top" 
+                                                     alt="{{ movie.title }}"
+                                                     style="height: 200px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                                     style="height: 200px;">
+                                                    <i class="bi bi-film text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div class="card-body p-2">
+                                                <h6 class="card-title small mb-1">{{ movie.title|truncatechars:20 }}</h6>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <small class="text-muted">{{ movie.get_year }}</small>
+                                                    <a href="{% url 'movies:detail' movie.pk %}" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="bi bi-bookmark text-muted" style="font-size: 3rem;"></i>
+                                <h5 class="text-muted mt-2">Tu watchlist está vacía</h5>
+                                <p class="text-muted">Agrega películas que quieras ver más tarde.</p>
+                                <a href="{% url 'movies:search' %}" class="btn btn-primary">
+                                    Buscar Películas
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

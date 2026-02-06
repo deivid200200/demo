@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard SAGC - Dirección Nacional</title>
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/maps/modules/map.js"></script>
+    <script src="https://code.highcharts.com/mapdata/countries/cu/cu-all.js"></script>
+    <script src="https://code.highcharts.com/modules/exporting.js"></script>
+    <script src="https://code.highcharts.com/modules/export-data.js"></script>
+    <script src="https://code.highcharts.com/modules/accessibility.js"></script>
+    <script src="https://code.highcharts.com/modules/drilldown.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #1e40af;
+            --primary-light: #3b82f6;
+            --secondary: #0f766e;
+            --accent: #dc2626;
+            --success: #059669;
+            --warning: #d97706;
+            --info: #0369a1;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+            --white: #ffffff;
+            --border: #cbd5e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .logo-text h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 15px;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--primary);
+            border: 1px solid var(--primary-light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .stat-icon-1 { background: var(--primary); }
+        .stat-icon-2 { background: var(--success); }
+        .stat-icon-3 { background: var(--warning); }
+        .stat-icon-4 { background: var(--info); }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 10px 0;
+            color: var(--dark);
+        }
+
+        .stat-label {
+            font-size: 15px;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .stat-change {
+            font-size: 13px;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .positive {
+            color: var(--success);
+        }
+
+        .negative {
+            color: var(--accent);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .report-section {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .report-header {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .report-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .report-filters {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--white);
+            color: var(--dark);
+            font-size: 13px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-select:focus {
+            border-color: var(--primary-light);
+        }
+
+        .chart-container {
+            flex: 1;
+            width: 100%;
+            position: relative;
+        }
+
+        .standard-chart {
+            height: 320px;
+        }
+
+        .large-chart {
+            height: 500px;
+        }
+
+        .map-chart {
+            height: 550px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .performance-indicators {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 15px;
+        }
+
+        .indicator {
+            text-align: center;
+            padding: 15px 10px;
+            border-radius: 8px;
+            background: var(--light);
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+
+        .indicator:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .indicator-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .indicator-label {
+            font-size: 13px;
+            color: var(--gray);
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 25px;
+            background: var(--white);
+            border-radius: 8px;
+            padding: 0 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary-light);
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--primary-light);
+        }
+
+        @media (max-width: 1400px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .performance-indicators {
+                flex-wrap: wrap;
+            }
+
+            .report-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .report-filters {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .report-filters {
+                flex-direction: column;
+            }
+
+            .performance-indicators {
+                flex-direction: column;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .standard-chart {
+                height: 280px;
+            }
+
+            .large-chart {
+                height: 400px;
+            }
+
+            .map-chart {
+                height: 450px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-1">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-value">1,247</div>
+                <div class="stat-label">Total de Trámites</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+12% vs mes anterior</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-2">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-value">892</div>
+                <div class="stat-label">Trámites Completados</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>71.5% de completitud</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-3">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <div class="stat-value">278</div>
+                <div class="stat-label">Trámites en Proceso</div>
+                <div class="stat-change negative">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>22.3% del total</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-4">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-value">18 días</div>
+                <div class="stat-label">Tiempo Promedio</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>-2 días vs mes anterior</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <!-- Reporte 1: Completitud de Trámites -->
+            <div class="report-section">
+                <div class="report-header">
+                    <h2><i class="fas fa-chart-pie"></i> Completitud de Trámites por Estado</h2>
+                    <div class="report-filters">
+                        <select class="filter-select" id="completitudPeriodo">
+                            <option value="ultimo_mes">Último Mes</option>
+                            <option value="ultimos_3_meses" selected>Últimos 3 Meses</option>
+                            <option value="ultimos_6_meses">Últimos 6 Meses</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container standard-chart" id="completitudChart"></div>
+            </div>
+
+            <!-- Reporte 2: Tipos de Trámites -->
+            <div class="report-section">
+                <div class="report-header">
+                    <h2><i class="fas fa-chart-bar"></i> Distribución por Tipo de Trámite</h2>
+                    <div class="report-filters">
+                        <select class="filter-select" id="tiposPeriodo">
+                            <option value="ultimo_mes">Último Mes</option>
+                            <option value="ultimos_3_meses" selected>Últimos 3 Meses</option>
+                            <option value="ultimo_anio">Último Año</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container standard-chart" id="tiposTramitesChart"></div>
+            </div>
+
+            <!-- Reporte 3: Tiempo de Procesamiento -->
+            <div class="report-section">
+                <div class="report-header">
+                    <h2><i class="fas fa-chart-line"></i> Tiempo Promedio de Procesamiento</h2>
+                    <div class="report-filters">
+                        <select class="filter-select" id="tiemposPeriodo">
+                            <option value="ultimo_mes">Último Mes</option>
+                            <option value="ultimos_3_meses" selected>Últimos 3 Meses</option>
+                            <option value="ultimos_6_meses">Últimos 6 Meses</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container standard-chart" id="tiemposChart"></div>
+            </div>
+
+            <!-- Reporte 4: Trámites por Región -->
+            <div class="report-section">
+                <div class="report-header">
+                    <h2><i class="fas fa-map"></i> Trámites por Región Geográfica</h2>
+                    <div class="report-filters">
+                        <select class="filter-select" id="regionPeriodo">
+                            <option value="ultimo_mes">Último Mes</option>
+                            <option value="ultimos_3_meses" selected>Últimos 3 Meses</option>
+                            <option value="ultimo_anio">Último Año</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container standard-chart" id="regionChart"></div>
+            </div>
+
+            <!-- Reporte 5: Mapa de Cuba por Provincia -->
+            <div class="report-section full-width">
+                <div class="report-header">
+                    <h2><i class="fas fa-map-marked-alt"></i> Distribución de Trámites por Provincia</h2>
+                    <div class="report-filters">
+                        <select class="filter-select" id="mapaPeriodo">
+                            <option value="ultimo_mes">Último Mes</option>
+                            <option value="ultimos_3_meses" selected>Últimos 3 Meses</option>
+                            <option value="ultimo_anio">Último Año</option>
+                        </select>
+                        <select class="filter-select" id="mapaTipo">
+                            <option value="todos" selected>Todos los Trámites</option>
+                            <option value="licencia">Licencia de Construcción</option>
+                            <option value="subdivision">Subdivisión de Terrenos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container map-chart" id="cubaMapChart"></div>
+            </div>
+
+            <!-- Reporte 6: Evaluación de Desempeño -->
+            <div class="report-section full-width">
+                <div class="report-header">
+                    <h2><i class="fas fa-chart-radar"></i> Evaluación de Desempeño por Departamento</h2>
+                    <div class="report-filters">
+                        <select class="filter-select" id="desempenoPeriodo">
+                            <option value="ultimo_mes">Último Mes</option>
+                            <option value="ultimos_3_meses" selected>Últimos 3 Meses</option>
+                            <option value="ultimo_anio">Último Año</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container large-chart" id="desempenoChart"></div>
+                <div class="performance-indicators">
+                    <div class="indicator">
+                        <div class="indicator-value">87%</div>
+                        <div class="indicator-label">Eficiencia General</div>
+                    </div>
+                    <div class="indicator">
+                        <div class="indicator-value">92%</div>
+                        <div class="indicator-label">Cumplimiento de Plazos</div>
+                    </div>
+                    <div class="indicator">
+                        <div class="indicator-value">94%</div>
+                        <div class="indicator-label">Satisfacción del Usuario</div>
+                    </div>
+                    <div class="indicator">
+                        <div class="indicator-value">89%</div>
+                        <div class="indicator-label">Calidad Documental</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de ejemplo para los gráficos
+        const data = {
+            completitud: [
+                { name: 'Completados', y: 892, color: '#059669' },
+                { name: 'En Proceso', y: 278, color: '#3b82f6' },
+                { name: 'Pendientes', y: 65, color: '#d97706' },
+                { name: 'Rechazados', y: 12, color: '#dc2626' }
+            ],
+
+            tiposTramites: [
+                { name: 'Licencia Construcción', y: 425, color: '#1e3a8a' },
+                { name: 'Subdivisión Terrenos', y: 312, color: '#3b82f6' },
+                { name: 'Certificación Uso Suelo', y: 278, color: '#0ea5e9' },
+                { name: 'Permiso Ocupación', y: 156, color: '#64748b' },
+                { name: 'Otros', y: 76, color: '#94a3b8' }
+            ],
+
+            tiemposProcesamiento: {
+                categories: ['Licencia Construcción', 'Subdivisión Terrenos', 'Certificación Uso Suelo', 'Permiso Ocupación'],
+                data: [25, 18, 12, 8]
+            },
+
+            regiones: {
+                categories: ['Región Central', 'Región Norte', 'Región Sur', 'Región Este', 'Región Oeste'],
+                completados: [425, 198, 156, 78, 35],
+                enProceso: [120, 45, 65, 32, 16]
+            },
+
+            cubaMap: [
+                { "hc-key": "cu-ma", "value": 245, name: "Matanzas" },
+                { "hc-key": "cu-cf", "value": 312, name: "Cienfuegos" },
+                { "hc-key": "cu-ch", "value": 198, name: "Ciudad de La Habana" },
+                { "hc-key": "cu-gu", "value": 156, name: "Guantánamo" },
+                { "hc-key": "cu-ho", "value": 267, name: "Holguín" },
+                { "hc-key": "cu-ij", "value": 178, name: "Isla de la Juventud" },
+                { "hc-key": "cu-lh", "value": 423, name: "La Habana" },
+                { "hc-key": "cu-pr", "value": 289, name: "Pinar del Río" },
+                { "hc-key": "cu-ss", "value": 234, name: "Sancti Spíritus" },
+                { "hc-key": "cu-sc", "value": 345, name: "Santiago de Cuba" },
+                { "hc-key": "cu-ca", "value": 267, name: "Camagüey" },
+                { "hc-key": "cu-vc", "value": 198, name: "Villa Clara" },
+                { "hc-key": "cu-gr", "value": 156, name: "Granma" },
+                { "hc-key": "cu-ar", "value": 223, name: "Artemisa" },
+                { "hc-key": "cu-mq", "value": 189, name: "Mayabeque" },
+                { "hc-key": "cu-lt", "value": 145, name: "Las Tunas" }
+            ],
+
+            desempeno: {
+                categories: ['Departamento A', 'Departamento B', 'Departamento C', 'Departamento D', 'Departamento E'],
+                eficiencia: [85, 72, 90, 68, 78],
+                productividad: [78, 85, 82, 75, 80],
+                calidad: [92, 78, 88, 82, 85]
+            }
+        };
+
+        // Inicializar gráficos cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gráfico de Completitud (Pie)
+            Highcharts.chart('completitudChart', {
+                chart: {
+                    type: 'pie',
+                    backgroundColor: 'transparent',
+                    height: null, // Se ajustará automáticamente al contenedor
+                    spacing: [20, 20, 20, 20]
+                },
+                title: { text: null },
+                tooltip: {
+                    pointFormat: '<b>{point.y} trámites</b> ({point.percentage:.1f}%)'
+                },
+                plotOptions: {
+                    pie: {
+                        allowPointSelect: true,
+                        cursor: 'pointer',
+                        dataLabels: {
+                            enabled: true,
+                            format: '<b>{point.name}</b><br>{point.percentage:.1f} %',
+                            style: {
+                                fontWeight: '500',
+                                fontSize: '11px'
+                            },
+                            distance: -25
+                        },
+                        showInLegend: false,
+                        size: '80%'
+                    }
+                },
+                series: [{
+                    name: 'Trámites',
+                    colorByPoint: true,
+                    data: data.completitud
+                }],
+                credits: { enabled: false }
+            });
+
+            // Gráfico de Tipos de Trámites (Column)
+            Highcharts.chart('tiposTramitesChart', {
+                chart: {
+                    type: 'column',
+                    backgroundColor: 'transparent',
+                    height: null
+                },
+                title: { text: null },
+                xAxis: {
+                    type: 'category',
+                    labels: {
+                        style: {
+                            fontSize: '11px',
+                            fontWeight: '500'
+                        }
+                    }
+                },
+                yAxis: {
+                    min: 0,
+                    title: { text: null },
+                    gridLineColor: 'rgba(0,0,0,0.05)'
+                },
+                legend: { enabled: false },
+                tooltip: {
+                    pointFormat: '<b>{point.y} trámites</b>'
+                },
+                plotOptions: {
+                    column: {
+                        pointPadding: 0.1,
+                        borderWidth: 0,
+                        groupPadding: 0.1
+                    }
+                },
+                series: [{
+                    name: 'Trámites',
+                    data: data.tiposTramites,
+                    dataLabels: {
+                        enabled: true,
+                        rotation: 0,
+                        color: '#1e293b',
+                        align: 'center',
+                        format: '{point.y}',
+                        y: -15,
+                        style: {
+                            fontSize: '11px',
+                            fontWeight: '600'
+                        }
+                    }
+                }],
+                credits: { enabled: false }
+            });
+
+            // Gráfico de Tiempos (Bar)
+            Highcharts.chart('tiemposChart', {
+                chart: {
+                    type: 'bar',
+                    backgroundColor: 'transparent',
+                    height: null
+                },
+                title: { text: null },
+                xAxis: {
+                    categories: data.tiemposProcesamiento.categories,
+                    title: { text: null },
+                    labels: {
+                        style: {
+                            fontSize: '11px',
+                            fontWeight: '500'
+                        }
+                    }
+                },
+                yAxis: {
+                    min: 0,
+                    title: {
+                        text: 'Días',
+                        align: 'high'
+                    },
+                    labels: {
+                        overflow: 'justify'
+                    },
+                    gridLineColor: 'rgba(0,0,0,0.05)'
+                },
+                tooltip: {
+                    valueSuffix: ' días'
+                },
+                plotOptions: {
+                    bar: {
+                        dataLabels: {
+                            enabled: true,
+                            format: '{y} días',
+                            style: {
+                                fontWeight: '600',
+                                fontSize: '11px'
+                            }
+                        }
+                    }
+                },
+                legend: { enabled: false },
+                credits: { enabled: false },
+                series: [{
+                    name: 'Tiempo promedio',
+                    data: data.tiemposProcesamiento.data,
+                    color: '#3b82f6'
+                }]
+            });
+
+            // Gráfico por Región (Column agrupado)
+            Highcharts.chart('regionChart', {
+                chart: {
+                    type: 'column',
+                    backgroundColor: 'transparent',
+                    height: null
+                },
+                title: { text: null },
+                xAxis: {
+                    categories: data.regiones.categories,
+                    labels: {
+                        style: {
+                            fontSize: '11px',
+                            fontWeight: '500'
+                        }
+                    }
+                },
+                yAxis: {
+                    min: 0,
+                    title: { text: null },
+                    stackLabels: { enabled: false },
+                    gridLineColor: 'rgba(0,0,0,0.05)'
+                },
+                legend: {
+                    align: 'center',
+                    verticalAlign: 'top',
+                    floating: false,
+                    backgroundColor: 'white',
+                    borderColor: '#CCC',
+                    borderWidth: 0,
+                    shadow: false,
+                    itemStyle: {
+                        fontSize: '11px',
+                        fontWeight: '500'
+                    }
+                },
+                tooltip: {
+                    headerFormat: '<b>{point.x}</b><br/>',
+                    pointFormat: '{series.name}: {point.y}<br/>Total: {point.stackTotal}'
+                },
+                plotOptions: {
+                    column: {
+                        stacking: 'normal',
+                        dataLabels: {
+                            enabled: false
+                        }
+                    }
+                },
+                series: [{
+                    name: 'Trámites Completados',
+                    data: data.regiones.completados,
+                    color: '#1e3a8a'
+                }, {
+                    name: 'Trámites en Proceso',
+                    data: data.regiones.enProceso,
+                    color: '#3b82f6'
+                }],
+                credits: { enabled: false }
+            });
+
+            // Mapa de Cuba
+            Highcharts.mapChart('cubaMapChart', {
+                chart: {
+                    map: 'countries/cu/cu-all',
+                    backgroundColor: 'transparent',
+                    height: null
+                },
+                title: { text: null },
+                mapNavigation: {
+                    enabled: true,
+                    buttonOptions: {
+                        verticalAlign: 'bottom'
+                    }
+                },
+                colorAxis: {
+                    min: 0,
+                    stops: [
+                        [0, '#e0f2fe'],
+                        [0.5, '#3b82f6'],
+                        [1, '#1e3a8a']
+                    ]
+                },
+                series: [{
+                    data: data.cubaMap,
+                    name: 'Trámites',
+                    states: {
+                        hover: {
+                            color: '#dc2626'
+                        }
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        format: '{point.name}',
+                        style: {
+                            fontSize: '9px',
+                            fontWeight: '500'
+                        }
+                    },
+                    tooltip: {
+                        pointFormat: '{point.name}: <b>{point.value}</b> trámites'
+                    }
+                }],
+                credits: { enabled: false }
+            });
+
+            // Gráfico de Desempeño (Radar)
+            Highcharts.chart('desempenoChart', {
+                chart: {
+                    polar: true,
+                    type: 'line',
+                    backgroundColor: 'transparent',
+                    height: null
+                },
+                title: { text: null },
+                pane: {
+                    size: '75%'
+                },
+                xAxis: {
+                    categories: data.desempeno.categories,
+                    tickmarkPlacement: 'on',
+                    lineWidth: 0,
+                    labels: {
+                        style: {
+                            fontSize: '11px',
+                            fontWeight: '500'
+                        }
+                    }
+                },
+                yAxis: {
+                    gridLineInterpolation: 'polygon',
+                    lineWidth: 0,
+                    min: 0,
+                    max: 100,
+                    labels: {
+                        style: {
+                            fontSize: '10px'
+                        }
+                    }
+                },
+                tooltip: {
+                    shared: true,
+                    pointFormat: '<span style="color:{series.color}">{series.name}: <b>{point.y:,.0f}%</b><br/>'
+                },
+                legend: {
+                    align: 'center',
+                    verticalAlign: 'top',
+                    layout: 'horizontal',
+                    itemStyle: {
+                        fontSize: '11px',
+                        fontWeight: '500'
+                    }
+                },
+                series: [{
+                    name: 'Eficiencia',
+                    data: data.desempeno.eficiencia,
+                    pointPlacement: 'on',
+                    color: '#1e3a8a'
+                }, {
+                    name: 'Productividad',
+                    data: data.desempeno.productividad,
+                    pointPlacement: 'on',
+                    color: '#3b82f6'
+                }, {
+                    name: 'Calidad',
+                    data: data.desempeno.calidad,
+                    pointPlacement: 'on',
+                    color: '#059669'
+                }],
+                credits: { enabled: false }
+            });
+
+            // Funcionalidad de pestañas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Simular funcionalidad de filtros
+            document.querySelectorAll('.filter-select').forEach(select => {
+                select.addEventListener('change', function() {
+                    const section = this.closest('.report-section');
+                    const title = section.querySelector('.report-header h2').textContent;
+
+                    console.log(`Actualizando ${title} con nuevos filtros`);
+
+                    // Simular actualización con un pequeño efecto visual
+                    section.style.transform = 'scale(0.99)';
+                    setTimeout(() => {
+                        section.style.transform = '';
+                    }, 200);
+                });
+            });
+
+            // Simular funcionalidad de botones
+            document.querySelectorAll('.btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    if (this.classList.contains('btn-primary')) {
+                        alert('Iniciando exportación de todos los reportes...');
+                    } else if (this.classList.contains('btn-secondary')) {
+                        alert('Abriendo panel de configuración...');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

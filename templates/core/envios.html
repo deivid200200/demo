@@ -1,0 +1,160 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="min-h-screen flex flex-col md:flex-row">
+    <!-- Sidebar (mismo que en index.html) -->
+    <aside class="w-full md:w-72 sidebar-gradient text-white p-6 flex-shrink-0 flex flex-col shadow-2xl z-20">
+        <!-- Mismo sidebar que en index.html -->
+        {% include 'core/includes/sidebar.html' %}
+    </aside>
+
+    <main class="flex-1 p-6 lg:p-12 overflow-y-auto">
+        <div class="max-w-7xl mx-auto">
+            <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-10">
+                <div>
+                    <h2 class="text-3xl font-bold tracking-tight text-slate-900">Gestión de Envíos</h2>
+                    <p class="text-slate-500">Monitoreo detallado de logística y control de peso.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <form method="GET" class="relative group">
+                        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                        <input type="text" name="q" value="{{ query }}" placeholder="Buscar paquete..." 
+                               class="bg-white border border-slate-200 rounded-xl pl-12 pr-4 py-2.5 w-full md:w-64 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all outline-none text-sm shadow-sm">
+                    </form>
+                    <a href="{% url 'crear_envio' %}" class="btn-primary">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Crear Envío
+                    </a>
+                </div>
+            </header>
+
+            <!-- Filtros -->
+            <div class="mb-6 flex gap-2">
+                <a href="{% url 'gestion_envios' %}" 
+                   class="px-4 py-2 rounded-lg {% if not estado_seleccionado %}bg-blue-600 text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+                    Todos
+                </a>
+                {% for estado_value, estado_label in estado_choices %}
+                <a href="{% url 'gestion_envios' %}?estado={{ estado_value }}" 
+                   class="px-4 py-2 rounded-lg {% if estado_seleccionado == estado_value %}bg-blue-600 text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+                    {{ estado_label }}
+                </a>
+                {% endfor %}
+            </div>
+
+            <div class="glass-card rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50/50 border-b border-slate-100 text-slate-500 text-[11px] uppercase tracking-widest font-bold">
+                            <tr>
+                                <th class="px-8 py-5">Identificador</th>
+                                <th class="px-8 py-5">Cliente / Destino</th>
+                                <th class="px-8 py-5">Peso Neto</th>
+                                <th class="px-8 py-5">Estado</th>
+                                <th class="px-8 py-5 text-right">Opciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            {% for envio in envios %}
+                            <tr class="hover:bg-blue-50/30 transition-colors group">
+                                <td class="px-8 py-6">
+                                    <div class="font-bold text-slate-900">{{ envio.codigo_seguimiento }}</div>
+                                    <div class="text-[10px] text-slate-400 font-medium">
+                                        REG: {{ envio.fecha_creacion|date:"d/m/Y" }}
+                                    </div>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <div class="font-semibold text-slate-800">{{ envio.cliente.nombre }}</div>
+                                    <div class="text-xs text-slate-400 flex items-center gap-1">
+                                        <i data-lucide="map-pin" class="w-3 h-3"></i> 
+                                        {{ envio.direccion_destino|truncatechars:30 }}
+                                    </div>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <span class="bg-slate-100 text-slate-700 px-3 py-1 rounded-lg font-bold text-xs italic">
+                                        {{ envio.peso }} lbs
+                                    </span>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold 
+                                               {% if envio.estado == 'entregado' %}bg-emerald-100 text-emerald-700 border-emerald-200
+                                               {% elif envio.estado == 'en_transito' %}bg-amber-100 text-amber-700 border-amber-200
+                                               {% elif envio.estado == 'pendiente' %}bg-slate-100 text-slate-700 border-slate-200
+                                               {% else %}bg-red-100 text-red-700 border-red-200{% endif %} border">
+                                        {% if envio.estado == 'en_transito' %}
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                        {% elif envio.estado == 'entregado' %}
+                                        <i data-lucide="check" class="w-3 h-3"></i>
+                                        {% endif %}
+                                        {{ envio.get_estado_display }}
+                                    </span>
+                                </td>
+                                <td class="px-8 py-6 text-right">
+                                    <a href="{% url 'detalle_envio' envio.id %}" 
+                                       class="bg-white border border-slate-200 p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:border-blue-200 shadow-sm transition-all inline-block">
+                                        <i data-lucide="eye" class="w-4 h-4"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="px-8 py-12 text-center text-slate-400">
+                                    <i data-lucide="package-x" class="w-12 h-12 mx-auto mb-3"></i>
+                                    <p>No se encontraron envíos</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                {% if envios.has_other_pages %}
+                <div class="px-8 py-6 border-t border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm text-slate-500">
+                            Mostrando {{ envios.start_index }} a {{ envios.end_index }} de {{ envios.paginator.count }}
+                        </div>
+                        <div class="flex gap-2">
+                            {% if envios.has_previous %}
+                            <a href="?page={{ envios.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" 
+                               class="px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">
+                                Anterior
+                            </a>
+                            {% endif %}
+                            
+                            {% for num in envios.paginator.page_range %}
+                            {% if envios.number == num %}
+                            <span class="px-4 py-2 rounded-lg bg-blue-600 text-white">{{ num }}</span>
+                            {% elif num > envios.number|add:'-3' and num < envios.number|add:'3' %}
+                            <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}" 
+                               class="px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">
+                                {{ num }}
+                            </a>
+                            {% endif %}
+                            {% endfor %}
+                            
+                            {% if envios.has_next %}
+                            <a href="?page={{ envios.next_page_number }}{% if query %}&q={{ query }}{% endif %}" 
+                               class="px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">
+                                Siguiente
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Auto-submit del formulario de búsqueda al cambiar
+        document.querySelector('input[name="q"]').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                this.form.submit();
+            }
+        });
+    });
+</script>
+{% endblock %}

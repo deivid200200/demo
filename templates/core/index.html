@@ -1,0 +1,161 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="min-h-screen flex flex-col md:flex-row">
+    <!-- Sidebar -->
+    <aside class="w-full md:w-72 sidebar-gradient text-white p-6 flex-shrink-0 flex flex-col shadow-2xl z-20">
+        <div class="flex items-center gap-3 mb-12 px-2">
+            <div class="bg-blue-600 p-2 rounded-xl shadow-lg shadow-blue-500/30">
+                <i data-lucide="package" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight">LogiTrack</h1>
+                <p class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Sistemas de Envío</p>
+            </div>
+        </div>
+        
+        <nav class="space-y-2 flex-1" id="sidebar-nav">
+            <a href="{% url 'index' %}" data-href="/" class="nav-link w-full flex items-center gap-3 p-3.5 rounded-xl transition-all-custom text-slate-400 hover:text-white hover:bg-white/10 group">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                <span class="font-medium">Panel Principal</span>
+            </a>
+            <a href="{% url 'gestion_envios' %}" data-href="/envios/" class="nav-link w-full flex items-center gap-3 p-3.5 rounded-xl transition-all-custom text-slate-400 hover:text-white hover:bg-white/10 group">
+                <i data-lucide="truck" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                <span class="font-medium">Gestión de Envíos</span>
+            </a>
+            <a href="{% url 'directorio_clientes' %}" data-href="/clientes/" class="nav-link w-full flex items-center gap-3 p-3.5 rounded-xl transition-all-custom text-slate-400 hover:text-white hover:bg-white/10 group">
+                <i data-lucide="users" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                <span class="font-medium">Clientes</span>
+            </a>
+            <a href="{% url 'configuracion' %}" data-href="/configuracion/" class="nav-link w-full flex items-center gap-3 p-3.5 rounded-xl transition-all-custom text-slate-400 hover:text-white hover:bg-white/10 group">
+                <i data-lucide="settings" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                <span class="font-medium">Configuración</span>
+            </a>
+        </nav>
+
+        <div class="mt-auto pt-6 border-t border-white/10">
+            <div class="flex items-center gap-3 px-2">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold shadow-lg">AD</div>
+                <div class="overflow-hidden">
+                    <p class="text-sm font-bold truncate">Admin User</p>
+                    <p class="text-xs text-slate-400 truncate">admin@logitrack.com</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 p-6 lg:p-12 overflow-y-auto">
+        <div id="content-area" class="max-w-7xl mx-auto animate-in fade-in duration-500">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold tracking-tight text-slate-900">Hola, Administrador 👋</h2>
+                    <p class="text-slate-500 mt-1">Aquí tienes un resumen de lo que sucede hoy en tu red de logística.</p>
+                </div>
+                <div class="flex gap-3">
+                    <div class="bg-white px-4 py-2 rounded-lg border border-slate-200 text-sm font-medium shadow-sm flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
+                        {{ hoy|date:"F d, Y" }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div class="glass-card p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-4 text-blue-600">
+                        <div class="bg-blue-50 p-3 rounded-xl"><i data-lucide="box" class="w-6 h-6"></i></div>
+                        <span class="text-xs font-bold bg-blue-100 px-2 py-1 rounded-lg">+4.5%</span>
+                    </div>
+                    <p class="text-slate-500 text-sm font-semibold uppercase tracking-wider">Total Paquetes</p>
+                    <h3 class="text-3xl font-bold mt-1">{{ total_envios }}</h3>
+                </div>
+                <div class="glass-card p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-4 text-amber-600">
+                        <div class="bg-amber-50 p-3 rounded-xl"><i data-lucide="clock" class="w-6 h-6"></i></div>
+                        <span class="text-xs font-bold bg-amber-100 px-2 py-1 rounded-lg">En Tránsito</span>
+                    </div>
+                    <p class="text-slate-500 text-sm font-semibold uppercase tracking-wider">En Tránsito</p>
+                    <h3 class="text-3xl font-bold mt-1">{{ envios_transito }}</h3>
+                </div>
+                <div class="glass-card p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-4 text-emerald-600">
+                        <div class="bg-emerald-50 p-3 rounded-xl"><i data-lucide="check-circle" class="w-6 h-6"></i></div>
+                        <span class="text-xs font-bold bg-emerald-100 px-2 py-1 rounded-lg">98%</span>
+                    </div>
+                    <p class="text-slate-500 text-sm font-semibold uppercase tracking-wider">Entregas Éxito</p>
+                    <h3 class="text-3xl font-bold mt-1">{{ envios_entregados }}</h3>
+                </div>
+                <div class="glass-card p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-4 text-purple-600">
+                        <div class="bg-purple-50 p-3 rounded-xl"><i data-lucide="weight" class="w-6 h-6"></i></div>
+                    </div>
+                    <p class="text-slate-500 text-sm font-semibold uppercase tracking-wider">Peso Total (lbs)</p>
+                    <h3 class="text-3xl font-bold mt-1">{{ peso_total|floatformat:1 }}</h3>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 glass-card rounded-2xl p-8 border border-slate-200">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="font-bold text-lg">Actividad de Envíos (Últimos 7 días)</h3>
+                        <a href="{% url 'gestion_envios' %}" class="text-blue-600 text-sm font-bold hover:underline">Ver Reporte</a>
+                    </div>
+                    <div class="h-64 flex items-end justify-between gap-2 px-2">
+                        {% for count in envios_por_dia %}
+                        <div class="relative group w-full">
+                            <div class="{% if forloop.counter == 3 %}bg-blue-500{% else %}bg-slate-100 hover:bg-blue-200{% endif %} 
+                                       rounded-t-lg transition-colors" 
+                                 style="height: {% widthratio count max_envios_dia 80 %}%">
+                            </div>
+                            <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 hidden group-hover:block bg-slate-900 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+                                {{ dias_semana.forloop.counter0 }}: {{ count }} envíos
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="glass-card rounded-2xl p-8 border border-slate-200 bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-xl shadow-blue-200">
+                    <h3 class="font-bold text-lg mb-4">Últimos Envíos</h3>
+                    <div class="space-y-4">
+                        {% for envio in ultimos_envios %}
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium">{{ envio.codigo_seguimiento }}</p>
+                                <p class="text-blue-200 text-sm">{{ envio.cliente.nombre }}</p>
+                            </div>
+                            <span class="text-xs font-bold px-2 py-1 rounded 
+                                       {% if envio.estado == 'entregado' %}bg-emerald-100 text-emerald-700
+                                       {% elif envio.estado == 'en_transito' %}bg-amber-100 text-amber-700
+                                       {% else %}bg-slate-100 text-slate-700{% endif %}">
+                                {{ envio.get_estado_display }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // Actualizar estadísticas cada 30 segundos
+    function actualizarEstadisticas() {
+        fetch('/api/estadisticas/')
+            .then(response => response.json())
+            .then(data => {
+                document.querySelector('h3:contains("Total Paquetes") + h3').textContent = data.total_envios;
+                document.querySelector('h3:contains("En Tránsito") + h3').textContent = data.envios_transito;
+                document.querySelector('h3:contains("Entregas Éxito") + h3').textContent = data.envios_entregados;
+                document.querySelector('h3:contains("Peso Total") + h3').textContent = data.peso_total.toFixed(1);
+            });
+    }
+    
+    // Inicializar
+    document.addEventListener('DOMContentLoaded', function() {
+        // Actualizar cada 30 segundos
+        setInterval(actualizarEstadisticas, 30000);
+    });
+</script>
+{% endblock %}
